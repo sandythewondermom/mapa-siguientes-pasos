@@ -4,7 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<!-- PROTECCIÓN BRÚJULA DEL LENGUAJE -->
+<!-- PROTECCIÓN BRÚJULA DEL LENGUAJE (sesión + acceso comprado) -->
+<style>
+html.bru-wait body > *:not(#bru-gate){visibility:hidden}
+#bru-gate{position:fixed;inset:0;z-index:2147483647;background:#FAF5EC;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif;color:#3A3833}
+#bru-gate .bx{max-width:440px;width:100%;text-align:center}
+#bru-gate img{width:120px;margin:0 auto 22px;display:block}
+#bru-gate h2{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:26px;line-height:1.2;margin:0 0 12px}
+#bru-gate p{font-size:15.5px;line-height:1.65;margin:0 0 14px;color:#5b5650}
+#bru-gate .em{font-weight:600;color:#3A3833;word-break:break-all}
+#bru-gate a.b,#bru-gate button{display:block;width:100%;min-height:48px;margin:10px 0 0;border-radius:999px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;line-height:48px;border:1.5px solid #C2694A}
+#bru-gate a.b{background:#C2694A;color:#fff}
+#bru-gate button{background:#fff;color:#C2694A}
+#bru-gate .sm{font-size:13.5px;margin-top:18px}
+</style>
+<script>document.documentElement.classList.add('bru-wait');</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   window.__sb = null;
@@ -13,12 +27,49 @@
     const SUPABASE_URL = 'https://tcxxfhxdgvxziruwcrfj.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRjeHhmaHhkZ3Z4emlydXdjcmZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3NDI5NjIsImV4cCI6MjA5ODMxODk2Mn0.oLi1CGBaf1LuQBElbB5hzt1IRuEEYXrW7qp8doyHod8';
     const LOGIN_URL = 'https://sandythewondermom.github.io/brujula-login/';
+    const VENTA_URL = 'https://sandythewondermom.com/brujula-lenguaje';
+    const PRODUCTO = 'brujula';
     const { createClient } = supabase;
     const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { window.location.replace(LOGIN_URL); return; }
-    window.__sb = sb;
-    window.__session = session;
+
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const pantalla = (html) => {
+      const show = () => {
+        let g = document.getElementById('bru-gate');
+        if (!g) { g = document.createElement('div'); g.id = 'bru-gate'; document.body.appendChild(g); }
+        g.innerHTML = '<div class="bx"><img alt="Sandy the Wondermom" src="data:image/png;base64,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">' + html + '</div>';
+        const out = g.querySelector('[data-salir]');
+        if (out) out.onclick = async () => { await sb.auth.signOut(); window.location.replace(LOGIN_URL); };
+        const re = g.querySelector('[data-reintentar]');
+        if (re) re.onclick = () => window.location.reload();
+      };
+      if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+    };
+
+    let ok = false, fallo = false;
+    try {
+      const fila = await sb.from('accesos').select('caduca_en').eq('producto', PRODUCTO);
+      if (fila.error) fallo = true;
+      else ok = (fila.data || []).some(r => !r.caduca_en || new Date(r.caduca_en) > new Date());
+      if (!ok) {
+        const acc = await sb.rpc('tiene_acceso', { p: PRODUCTO });
+        if (!acc.error && acc.data) { ok = true; fallo = false; }
+      }
+    } catch (e) { fallo = true; }
+
+    if (ok) {
+      window.__sb = sb;
+      window.__session = session;
+      document.documentElement.classList.remove('bru-wait');
+      return;
+    }
+    if (fallo) {
+      pantalla('<h2>No hemos podido comprobar tu acceso</h2><p>Puede ser un fallo momentáneo de conexión. Vuelve a intentarlo en unos segundos.</p><button data-reintentar>Volver a intentarlo</button><p class="sm">Si sigue pasando, escríbenos a <span class="em">hola@sandythewondermom.com</span></p>');
+      return;
+    }
+    pantalla('<h2>Esta herramienta es parte de La Brújula del Lenguaje™</h2><p>Has entrado como <span class="em">' + esc(session.user.email) + '</span>, y esta cuenta todavía no tiene acceso.</p><a class="b" href="' + VENTA_URL + '">Conocer La Brújula del Lenguaje™</a><button data-salir>Entrar con otra cuenta</button><p class="sm">¿Ya la compraste con otro email? Entra con ese email o escríbenos a <span class="em">hola@sandythewondermom.com</span></p>');
   })();
 </script>
 <!-- FIN PROTECCIÓN -->
